@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://usama-khan-portfolio.usama-khan-2274.chatgpt.site/sitemap.xml
