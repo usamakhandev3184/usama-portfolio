@@ -428,7 +428,7 @@ const data={
     details.hidden=!item.detail;
     const links=document.getElementById('case-links');links.replaceChildren();
     for(const [text,url] of [['Try interactive sample',item.sample],['Live project',item.live],['Source code',item.code]])if(url){
-      const a=document.createElement('a');a.className='btn btn-primary btn-sm';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;links.append(a);
+      const a=document.createElement('a');a.className='btn btn-primary btn-sm';a.href=(url===item.sample && location.hostname==='usamakhandev3184.github.io') ? url.replace(/\.html$/, '') : url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;links.append(a);
     }
     links.closest('section').hidden=!links.children.length;
     window.UsamaPortfolio.openDialog(dialog,opener);

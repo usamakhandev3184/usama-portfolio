@@ -59,7 +59,7 @@
      Use [data-menu-toggle], [data-nav-links], .site-header, and an aria-controls ID. */
   function currentPage() {
     const pathname = decodeURIComponent(location.pathname);
-    return (pathname.split('/').pop() || 'index.html').toLowerCase();
+    return (pathname.split('/').pop() || 'home').toLowerCase();
   }
 
   function initNavigation() {
@@ -67,7 +67,7 @@
     const menu = $('[data-nav-links]');
     const header = $('.site-header');
     $$('a.nav-link').forEach(link => {
-      const page = new URL(link.href, location.href).pathname.split('/').pop() || 'index.html';
+      const page = new URL(link.href, location.href).pathname.split('/').pop() || 'home';
       if (page.toLowerCase().replace(/\.html$/, '') === currentPage().replace(/\.html$/, '')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -134,7 +134,7 @@
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') ||
           link.hasAttribute('data-no-transition')) return;
       const raw = link.getAttribute('href').trim();
-      if (!raw || raw.startsWith('#') || !/\.html(?:[?#]|$)/i.test(raw)) return;
+      if (!raw || raw.startsWith('#') || !/^[a-z-]+(?:\.html)?(?:[?#]|$)/i.test(raw)) return;
       let destination;
       try { destination = new URL(raw, location.href); } catch { return; }
       if (!['http:', 'https:', 'file:'].includes(destination.protocol)) return;
