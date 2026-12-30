@@ -471,6 +471,15 @@
   function initContactAndReview() {
     for (const form of $$('[data-contact-form], [data-review-form]')) {
       const review = form.hasAttribute('data-review-form');
+      if (review) {
+        const rating = form.querySelector('.rating-choice');
+        const label = form.querySelector('.rate-label');
+        if (rating && label) rating.addEventListener('change', () => {
+          const score = parseInt(formValue(form,'rating'), 10);
+          Array.from(rating.children).forEach((star,i) => star.classList.toggle('lit',i<score));
+          label.textContent = score + ' out of 5';
+        });
+      }
       if (!review) {
         const params = new URLSearchParams(location.search);
         const service = params.get('service');
@@ -501,7 +510,8 @@
           ? 'Hello Usama, I would like to submit a review.\n\nName: ' + name +
             '\nCompany: ' + displayValue(formValue(form, 'company')) +
             '\nRating: ' + displayValue(formValue(form, 'rating')) +
-            '\nReview: ' + formValue(form, 'review')
+            '\nReview: ' + formValue(form, 'review') +
+            '\nSharing: ' + (formValue(form, 'permission') === 'yes' ? 'Contact me for approval before publication.' : 'Private feedback only.')
           : (formValue(form,'service') === 'Hiring enquiry' ? 'Hello Usama, I would like to discuss a role.' : 'Hello Usama, I would like to discuss a project.') + '\n\nName: ' + name +
             '\nEmail: ' + displayValue(email) +
             '\nService: ' + displayValue(formValue(form, 'service')) +
@@ -527,172 +537,6 @@
     }
   }
 
-  /* Schedule wizard:
-     <form data-wizard> sections [data-step] and buttons [data-next],
-     [data-prev]. Summary uses [data-summary]. Final named submit buttons
-     use value="whatsapp" or value="email".
-     Fields: service, details, budget, timeline, date, time, timezone,
-     name, email, company. Date and time are preferences, not reservations. */
-  function initWizards() {
-    for (const form of $$('form[data-wizard]')) {
-      const params = new URLSearchParams(location.search);
-      const requested = params.get('service');
-      const plan = params.get('plan');
-      const choice = $$('input[name=service]',form).find(radio=>radio.value === requested);
-      if (choice) choice.checked = true;
-      const selectedPlan = () => choice?.checked && ['Starter','Growth','Premium'].includes(plan) ? plan : '';
-      const scope = document.createElement('p');
-      scope.className = 'form-help';
-      form.elements.details.before(scope);
-      const steps = $$('[data-step]', form);
-      if (!steps.length) continue;
-      form.noValidate = true;
-      let index = 0;
-      const progress = $('[data-wizard-progress]', form);
-      const counter = $('[data-step-count]', form);
-      const title = $('[data-step-title]', form);
-      const summary = $('[data-summary]', form);
-      const date = $('[name="date"]', form);
-      const timezone = $('[name="timezone"]', form);
-
-      if (timezone && !timezone.value) {
-        try {
-          const guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          if (timezone.tagName === 'SELECT') {
-            if (Array.from(timezone.options).some(option => option.value === guess)) timezone.value = guess;
-          } else timezone.value = guess || '';
-        } catch { /* the visitor can choose a timezone manually */ }
-      }
-
-      function fields() {
-        return [
-          ['Service', formValue(form, 'service')],
-          ...(selectedPlan() ? [['Plan', selectedPlan()]] : []),
-          ['Project details', formValue(form, 'details')],
-          ['Budget range (USD)', formValue(form, 'budget')],
-          ['Timeline', formValue(form, 'timeline')],
-          ['Preferred date', formValue(form, 'date')],
-          ['Preferred time', formValue(form, 'time')],
-          ['Time zone', formValue(form, 'timezone')],
-          ['Name', formValue(form, 'name')],
-          ['Email', formValue(form, 'email')],
-          ['Company', formValue(form, 'company')]
-        ];
-      }
-
-      function updateSummary() {
-        if (!summary) return;
-        const list = document.createElement('dl');
-        list.className = 'summary-list';
-        for (const [key, value] of fields()) {
-          const row = document.createElement('div');
-          const dt = document.createElement('dt');
-          const dd = document.createElement('dd');
-          dt.textContent = key;
-          dd.textContent = displayValue(value);
-          row.append(dt, dd);
-          list.append(row);
-        }
-        summary.replaceChildren(list);
-      }
-
-      function showStep(next, focus = true) {
-        index = clamp(next, 0, steps.length - 1);
-        scope.textContent = [formValue(form,'service'), selectedPlan()].filter(Boolean).join(' · ');
-        form.querySelector('.manual-draft')?.remove();
-        steps.forEach((step, i) => {
-          step.hidden = i !== index;
-          step.classList.toggle('is-active', i === index);
-        });
-        if (counter) counter.textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
-        if (title) title.textContent = steps[index].dataset.stepTitle || '';
-        if (progress) {
-          progress.style.setProperty('--wizard-progress', (100 * (index + 1) / steps.length) + '%');
-          progress.setAttribute('aria-valuenow', String(index + 1));
-          progress.setAttribute('aria-valuemin', '0');
-          progress.setAttribute('aria-valuemax', String(steps.length));
-        }
-        $$('[data-prev]', form).forEach(button => button.hidden = index === 0);
-        $$('[data-next]', form).forEach(button => button.hidden = index === steps.length - 1);
-        $$('[data-wizard-submit]', form).forEach(button => button.hidden = index !== steps.length - 1);
-        updateSummary();
-        setStatus(form, '');
-        if (focus) {
-          const heading = $('h2, h3, legend', steps[index]);
-          form.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
-          if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-        }
-      }
-
-      const validateTime = () => {
-        const time = form.elements.time;
-        time.setCustomValidity('');
-        timezone.setCustomValidity('');
-        if(!timezone.value)return;
-        try {
-          const parts = new Intl.DateTimeFormat('en-CA',{timeZone:timezone.value.trim(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-          const p=Object.fromEntries(parts.map(part=>[part.type,part.value]));
-          date.min = p.year+'-'+p.month+'-'+p.day;
-          if(date.value===date.min && time.value && time.value<=p.hour+':'+p.minute) time.setCustomValidity('Please choose a future time in this time zone.');
-        } catch { timezone.setCustomValidity('Select a time zone from the list or enter a city zone such as Europe/London.'); }
-      };
-      validateTime();
-      form.addEventListener('input',validateTime);
-      function validateStep(step) {
-        validateTime();
-        const inputs = $$('input, select, textarea', step).filter(input => !input.disabled && input.willValidate);
-        for (const input of inputs) {
-          // Browsers validate required fields, radio groups, emails and date minimums.
-          if (!input.checkValidity()) {
-            input.setAttribute('aria-invalid', 'true');
-            input.reportValidity();
-            return false;
-          }
-          input.removeAttribute('aria-invalid');
-        }
-        return true;
-      }
-
-      form.addEventListener('input', event => {
-        if (event.target.willValidate && event.target.validity.valid) event.target.removeAttribute('aria-invalid');
-        updateSummary();
-      });
-      form.addEventListener('click', event => {
-        const next = event.target.closest('[data-next]');
-        const prev = event.target.closest('[data-prev]');
-        if (next && validateStep(steps[index])) showStep(index + 1);
-        if (prev) showStep(index - 1);
-      });
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        if (index !== steps.length - 1) {
-          if (validateStep(steps[index])) showStep(index + 1);
-          return;
-        }
-        validateTime();
-        for (let i = 0; i < steps.length; i++) {
-          const invalid = $$('input, select, textarea', steps[i])
-            .some(input => !input.disabled && input.willValidate && !input.checkValidity());
-          if (invalid) { showStep(i, false); validateStep(steps[i]); return; }
-        }
-        const message = 'Hello Usama, I would like to schedule a project discussion.\n\n' +
-          fields().map(([key, value]) => key + ': ' + displayValue(value)).join('\n') +
-          '\n\nPlease confirm whether the preferred time is available.';
-        const method = event.submitter?.value || 'whatsapp';
-        if (method === 'copy') return copyDraft(form, message);
-        const url = method === 'email' ? emailUrl('Schedule a project discussion', message) : whatsappUrl(message);
-        if (!url) {
-          setStatus(form, 'Email is not configured. Please use WhatsApp.', 'error');
-          return;
-        }
-        openDraft(url);
-        setStatus(form, 'Your project enquiry is ready to send. The requested time is not booked until Usama confirms it.', 'success');
-      });
-      form.addEventListener("portfolio:wizard-reset", () => showStep(0, false));
-      showStep(choice ? 1 : 0, false);
-    }
-  }
-
   function initFooter() {
     $$('[data-year]').forEach(element => element.textContent = String(new Date().getFullYear()));
   }
@@ -709,13 +553,13 @@
     initTabs();
     initFilters();
     initDialogs();
-    for (const form of $$('[data-contact-form], [data-review-form], [data-wizard]')) {
+    for (const form of $$('[data-contact-form], [data-review-form]')) {
       const clear = () => { form.querySelector('.manual-draft')?.remove(); setStatus(form, ''); };
       form.addEventListener('input', clear);
       form.addEventListener('submit', clear);
     }
     initContactAndReview();
-    initWizards();
+
     initFooter();
   }
 
@@ -726,6 +570,8 @@
     initFilters,
     openDialog,
     closeDialog,
+    copyDraft,
+    openDraft,
     whatsappUrl,
     emailUrl
   });
