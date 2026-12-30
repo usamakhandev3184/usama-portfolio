@@ -6,7 +6,7 @@
     whatsapp: '923139791661',
     email: 'usamamajidpst@gmail.com',
     github: 'https://github.com/usamakhandev3184',
-    linkedin: 'https://www.linkedin.com/in/usama-khan-frontend/',
+    linkedin: 'https://www.linkedin.com/in/usama-khan-full-stack-developer/',
     instagram: 'https://www.instagram.com/usamakhandev3184/',
     facebook: 'https://www.facebook.com/profile.php?id=61589979195833'
   });
@@ -97,6 +97,10 @@
      Navigation uses real HTML files, and works for both file:// and HTTP(S). */
   function initLoader() {
     const loader = $('[data-loader]');
+    try {
+      if (sessionStorage.getItem('portfolio-seen')) return;
+      sessionStorage.setItem('portfolio-seen', '1');
+    } catch {}
     if (!loader || motion.matches || location.hash) return;
     loader.hidden = false;
     loader.classList.add('is-loading');
@@ -334,7 +338,8 @@
           select(tabs[next], true);
         });
       });
-      select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
+      const service = new URLSearchParams(location.search).get('service');
+      select(tabs.find(tab => tab.id === 'tab-' + service) || tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
     }
   }
 
@@ -366,7 +371,7 @@
         });
         const count = $('[data-filter-count]', group);
         const empty = $('[data-filter-empty]', group);
-        if (count) count.textContent = visible + (visible === 1 ? ' project' : ' projects');
+        if (count) count.textContent = visible + (visible === 1 ? ' item' : ' items') + ' shown';
         if (empty) empty.hidden = visible !== 0;
       }
       for (const button of buttons) button.addEventListener('click', () => apply(button.dataset.filter));
@@ -447,9 +452,44 @@
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   }
 
+  async function copyDraft(form, message) {
+    try {
+      await navigator.clipboard.writeText(message);
+      setStatus(form, 'Message copied. Paste it into a message to ' + CONTACT.email + ' or WhatsApp and press Send.', 'success');
+    } catch {
+      const text = document.createElement('textarea');
+      text.className = 'manual-draft';
+      text.setAttribute('aria-label', 'Message to copy');
+      text.readOnly = true;
+      text.value = message;
+      form.append(text);
+      text.focus();
+      text.select();
+      setStatus(form, 'Select and copy the text below, then email ' + CONTACT.email + '.', 'info');
+    }
+  }
   function initContactAndReview() {
     for (const form of $$('[data-contact-form], [data-review-form]')) {
       const review = form.hasAttribute('data-review-form');
+      if (!review) {
+        const params = new URLSearchParams(location.search);
+        const service = params.get('service');
+        const ref = params.get('example');
+        if (Array.from(form.elements.service.options).some(o => o.value === service)) {
+          form.elements.service.value = service;
+          if (ref && ref.length <= 80 && !/[\r\n]/.test(ref)) {
+            const hint = document.createElement('p');
+            hint.className = 'form-help';
+            hint.textContent = 'Project reference · ' + ref;
+            form.elements.message.before(hint);
+            form.dataset.reference = ref;
+            form.elements.service.addEventListener('change', () => {
+              delete form.dataset.reference;
+              hint.remove();
+            }, { once: true });
+          }
+        }
+      }
       form.addEventListener('submit', event => {
         const method = event.submitter?.value || 'whatsapp';
 
@@ -462,10 +502,12 @@
             '\nCompany: ' + displayValue(formValue(form, 'company')) +
             '\nRating: ' + displayValue(formValue(form, 'rating')) +
             '\nReview: ' + formValue(form, 'review')
-          : 'Hello Usama, I would like to discuss a project.\n\nName: ' + name +
+          : (formValue(form,'service') === 'Hiring enquiry' ? 'Hello Usama, I would like to discuss a role.' : 'Hello Usama, I would like to discuss a project.') + '\n\nName: ' + name +
             '\nEmail: ' + displayValue(email) +
             '\nService: ' + displayValue(formValue(form, 'service')) +
+            (form.dataset.reference ? '\nProject reference: ' + form.dataset.reference : '') +
             '\n\nMessage:\n' + formValue(form, 'message');
+        if (method === 'copy') return copyDraft(form, message);
         const url = method === 'email'
           ? emailUrl(review ? 'Portfolio review' : 'Project enquiry', message)
           : whatsappUrl(message);
@@ -497,10 +539,11 @@
       const requested = params.get('service');
       const plan = params.get('plan');
       const choice = $$('input[name=service]',form).find(radio=>radio.value === requested);
-      if(choice){
-        choice.checked=true;
-        if(['Starter','Growth','Premium'].includes(plan)) form.elements.details.value=plan+' plan for '+requested+'. ';
-      }
+      if (choice) choice.checked = true;
+      const selectedPlan = () => choice?.checked && ['Starter','Growth','Premium'].includes(plan) ? plan : '';
+      const scope = document.createElement('p');
+      scope.className = 'form-help';
+      form.elements.details.before(scope);
       const steps = $$('[data-step]', form);
       if (!steps.length) continue;
       form.noValidate = true;
@@ -524,6 +567,7 @@
       function fields() {
         return [
           ['Service', formValue(form, 'service')],
+          ...(selectedPlan() ? [['Plan', selectedPlan()]] : []),
           ['Project details', formValue(form, 'details')],
           ['Budget range (USD)', formValue(form, 'budget')],
           ['Timeline', formValue(form, 'timeline')],
@@ -554,6 +598,8 @@
 
       function showStep(next, focus = true) {
         index = clamp(next, 0, steps.length - 1);
+        scope.textContent = [formValue(form,'service'), selectedPlan()].filter(Boolean).join(' · ');
+        form.querySelector('.manual-draft')?.remove();
         steps.forEach((step, i) => {
           step.hidden = i !== index;
           step.classList.toggle('is-active', i === index);
@@ -573,6 +619,7 @@
         setStatus(form, '');
         if (focus) {
           const heading = $('h2, h3, legend', steps[index]);
+          form.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
           if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
         }
       }
@@ -632,6 +679,7 @@
           fields().map(([key, value]) => key + ': ' + displayValue(value)).join('\n') +
           '\n\nPlease confirm whether the preferred time is available.';
         const method = event.submitter?.value || 'whatsapp';
+        if (method === 'copy') return copyDraft(form, message);
         const url = method === 'email' ? emailUrl('Schedule a project discussion', message) : whatsappUrl(message);
         if (!url) {
           setStatus(form, 'Email is not configured. Please use WhatsApp.', 'error');
@@ -641,7 +689,7 @@
         setStatus(form, 'Your project enquiry is ready to send. The requested time is not booked until Usama confirms it.', 'success');
       });
       form.addEventListener("portfolio:wizard-reset", () => showStep(0, false));
-      showStep(0, false);
+      showStep(choice ? 1 : 0, false);
     }
   }
 
@@ -661,6 +709,11 @@
     initTabs();
     initFilters();
     initDialogs();
+    for (const form of $$('[data-contact-form], [data-review-form], [data-wizard]')) {
+      const clear = () => { form.querySelector('.manual-draft')?.remove(); setStatus(form, ''); };
+      form.addEventListener('input', clear);
+      form.addEventListener('submit', clear);
+    }
     initContactAndReview();
     initWizards();
     initFooter();

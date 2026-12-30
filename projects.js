@@ -5,7 +5,7 @@ const data={
     "id": "todo",
     "title": "To-Do App",
     "label": "Real Project",
-    "desc": "MERN task management project with JWT.",
+    "desc": "Set priorities and manage tasks in a React app with a Node.js API. Sign in to access your tasks.",
     "tech": [
       "React",
       "Node.js",
@@ -13,14 +13,12 @@ const data={
       "MongoDB",
       "JWT"
     ],
-    "problem": "Provide a focused place to manage tasks.",
-    "solution": "A task management application built with the MERN stack and JWT.",
+    "problem": "A long task list makes it difficult to decide what to do next.",
+    "solution": "I built a React interface with task priorities and a sign-in flow. The deployed app opens on a login screen. You can inspect the frontend code without an account.",
     "features": [
-      "Task management application",
-      "React frontend",
-      "Node.js and Express backend",
-      "MongoDB data layer",
-      "JWT authentication"
+      "Priority levels for tasks",
+      "Login and sign-up screens",
+      "Node.js and Express API with MongoDB and JWT"
     ],
     "live": "https://todo-app-amber-psi.vercel.app/",
     "code": "https://github.com/usamakhandev3184/todo-app",
@@ -30,22 +28,21 @@ const data={
     "id": "shopzone",
     "title": "ShopZone E-Commerce",
     "label": "Real Project",
-    "desc": "Laravel e-commerce application using PHP, MySQL and Tailwind.",
+    "desc": "A Laravel store with product pages, a shopping cart, checkout and order history. Explore the code on GitHub.",
     "tech": [
       "Laravel",
       "PHP",
       "MySQL",
       "Tailwind"
     ],
-    "problem": "Build an e-commerce application with a structured web stack.",
-    "solution": "A Laravel-based e-commerce development project.",
+    "problem": "A shopper needs to check product details, adjust the cart and find an order again after checkout.",
+    "solution": "I built the storefront in Laravel and Blade. Separate routes handle product pages, cart changes, checkout and order history. The source code is available for review on GitHub.",
     "features": [
-      "E-commerce application",
-      "Laravel and PHP backend",
-      "MySQL database",
-      "Tailwind CSS interface"
+      "Product catalog and individual product pages",
+      "Add items, change quantities and remove products",
+      "Checkout and order confirmation",
+      "Order history and individual order details"
     ],
-    "live": "https://shopzone-ecommerce-production-f1cf.up.railway.app",
     "code": "https://github.com/usamakhandev3184/shopzone-ecommerce",
     "visual": "<div class=\"project-visual has-work-scene tile-commerce project-diagram\"><div class=\"work-scene\" aria-hidden=\"true\"></div><svg viewBox=\"0 0 480 300\" width=\"100%\" height=\"100%\" role=\"img\" aria-label=\"Sample conceptual illustration of an e-commerce storefront\"><rect width=\"480\" height=\"300\" fill=\"#E8DFCF\"/><circle cx=\"415\" cy=\"34\" r=\"110\" fill=\"#E5C477\" opacity=\".72\"/><rect x=\"35\" y=\"49\" width=\"410\" height=\"229\" rx=\"10\" fill=\"#FEFCF8\" stroke=\"#C6A45A\"/><rect x=\"35\" y=\"49\" width=\"410\" height=\"28\" rx=\"10\" fill=\"#0B1526\"/><text x=\"51\" y=\"67\" font-family=\"Inter,Arial,sans-serif\" font-weight=\"700\" font-size=\"12\" fill=\"#F1D28D\">ShopZone</text><text x=\"342\" y=\"67\" font-size=\"9\" font-family=\"Arial\" fill=\"#fff\">Catalogue</text><path d=\"M414 59h14l1 10h-16Z\" fill=\"none\" stroke=\"#E5C477\"/><rect x=\"48\" y=\"88\" width=\"384\" height=\"81\" rx=\"5\" fill=\"#172740\"/><text x=\"62\" y=\"115\" font-family=\"Inter,Arial,sans-serif\" font-size=\"17\" font-weight=\"700\" fill=\"#fff\">Discover the collection</text><text x=\"62\" y=\"134\" font-size=\"10\" fill=\"#B3C0D1\" font-family=\"Arial\">Browse products and categories</text><rect x=\"62\" y=\"143\" width=\"67\" height=\"15\" rx=\"3\" fill=\"#C6A45A\"/><text x=\"72\" y=\"154\" font-family=\"Arial\" font-size=\"8\" font-weight=\"700\" fill=\"#0B1526\">Explore</text><g transform=\"translate(330 98)\"><rect x=\"0\" y=\"12\" width=\"35\" height=\"48\" rx=\"4\" fill=\"#D7BE80\"/><path d=\"M9 12V5c0-7 17-7 17 0v7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/><rect x=\"44\" y=\"20\" width=\"36\" height=\"40\" rx=\"4\" fill=\"#F2E4C5\"/><path d=\"M52 20v-6c0-7 20-7 20 0v6\" fill=\"none\" stroke=\"#C6A45A\" stroke-width=\"2\"/></g><text x=\"48\" y=\"189\" font-family=\"Inter,Arial,sans-serif\" font-weight=\"700\" font-size=\"11\" fill=\"#0B1526\">Featured products</text><g transform=\"translate(48 198)\"><rect width=\"119\" height=\"67\" rx=\"5\" fill=\"#EAE3D6\"/><rect x=\"48\" y=\"8\" width=\"23\" height=\"34\" rx=\"6\" fill=\"#947C46\"/><rect x=\"52\" y=\"4\" width=\"15\" height=\"9\" rx=\"2\" fill=\"#403628\"/><text x=\"10\" y=\"58\" font-family=\"Arial\" font-size=\"9\" fill=\"#0B1526\">Product sample</text></g><g transform=\"translate(181 198)\"><rect width=\"119\" height=\"67\" rx=\"5\" fill=\"#E3EAF0\"/><rect x=\"42\" y=\"14\" width=\"35\" height=\"28\" rx=\"5\" fill=\"#536C82\"/><rect x=\"42\" y=\"8\" width=\"35\" height=\"9\" rx=\"2\" fill=\"#314052\"/><text x=\"10\" y=\"58\" font-family=\"Arial\" font-size=\"9\" fill=\"#0B1526\">Product sample</text></g><g transform=\"translate(313 198)\"><rect width=\"119\" height=\"67\" rx=\"5\" fill=\"#EFE2D6\"/><rect x=\"48\" y=\"8\" width=\"23\" height=\"35\" rx=\"5\" fill=\"#B28370\"/><rect x=\"52\" y=\"3\" width=\"15\" height=\"7\" rx=\"2\" fill=\"#4C3D34\"/><text x=\"10\" y=\"58\" font-family=\"Arial\" font-size=\"9\" fill=\"#0B1526\">Product sample</text></g></svg><span class=\"badge\">Real Project</span></div>"
   },
@@ -59,14 +56,12 @@ const data={
       "Google Colab",
       "CSV"
     ],
-    "problem": "Organizing product image downloads by brand and product can be time-consuming.",
-    "solution": "A Python notebook reads a CSV, downloads CDN images into Brand/Product folders, zips them and creates a report.",
+    "problem": "A store team needs to match product photos to the right listing without saving and renaming each file by hand.",
+    "solution": "I built a Python notebook that reads a catalog CSV, downloads the listed images and groups them by brand and product. The team gets a ZIP and a report to check against the original sheet.",
     "features": [
-      "Reads a CSV of product data",
-      "Downloads CDN images",
-      "Organizes Brand/Product folders",
-      "Creates a ZIP archive",
-      "Generates a report"
+      "CSV input with product names and image URLs",
+      "Separate folders for each brand and product",
+      "A ZIP archive and download report"
     ],
     "visual": "<div class=\"project-visual has-work-scene tile-web project-diagram\"><div class=\"work-scene\" aria-hidden=\"true\"></div><svg viewBox=\"0 0 480 300\" width=\"100%\" height=\"100%\" role=\"img\" aria-label=\"Illustrative workflow from CSV and CDN images to folders, ZIP and report\"><rect width=\"480\" height=\"300\" fill=\"#111F35\"/><path d=\"M0 220 480 80\" stroke=\"#C6A45A\" stroke-width=\"1\" opacity=\".15\"/><circle cx=\"420\" cy=\"66\" r=\"96\" fill=\"#C6A45A\" opacity=\".09\"/><g font-family=\"Arial\"><rect x=\"32\" y=\"64\" width=\"416\" height=\"183\" rx=\"13\" fill=\"#0B1526\" stroke=\"#516585\"/><text x=\"52\" y=\"91\" font-size=\"13\" fill=\"#E5C477\" font-weight=\"700\">PRODUCT IMAGE WORKFLOW</text><path d=\"M124 155h43m103 0h43\" stroke=\"#C6A45A\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><path d=\"m161 150 6 5-6 5m146-10 6 5-6 5\" fill=\"none\" stroke=\"#C6A45A\" stroke-width=\"2\"/><rect x=\"48\" y=\"117\" width=\"76\" height=\"79\" rx=\"8\" fill=\"#172740\" stroke=\"#516585\"/><path d=\"M70 133h28l8 8v34H70Z\" fill=\"none\" stroke=\"#E5C477\" stroke-width=\"2\"/><path d=\"M98 133v9h8M78 151h20m-20 7h20m-20 7h20\" stroke=\"#E5C477\" fill=\"none\"/><text x=\"56\" y=\"217\" font-size=\"11\" fill=\"#B3C0D1\">CSV / CDN</text><rect x=\"170\" y=\"117\" width=\"100\" height=\"79\" rx=\"8\" fill=\"#172740\" stroke=\"#516585\"/><path d=\"M184 146h25l8 8h39v27h-72Z\" fill=\"#C6A45A\"/><path d=\"M184 153h72\" stroke=\"#0B1526\" stroke-width=\"2\"/><text x=\"179\" y=\"217\" font-size=\"11\" fill=\"#B3C0D1\">Brand / Product</text><rect x=\"316\" y=\"117\" width=\"116\" height=\"79\" rx=\"8\" fill=\"#172740\" stroke=\"#516585\"/><path d=\"M334 135h32v44h-32Z\" stroke=\"#E5C477\" stroke-width=\"2\" fill=\"none\"/><path d=\"M350 135v23\" stroke=\"#E5C477\" stroke-width=\"3\" stroke-dasharray=\"3 2\"/><rect x=\"376\" y=\"141\" width=\"37\" height=\"31\" rx=\"2\" fill=\"none\" stroke=\"#E5C477\" stroke-width=\"2\"/><path d=\"M376 151h37m-37 10h37m-19-20v31\" stroke=\"#E5C477\"/><text x=\"334\" y=\"217\" font-size=\"11\" fill=\"#B3C0D1\">ZIP + report</text></g></svg><span class=\"badge\">Real Project</span></div>"
   },
@@ -427,10 +422,17 @@ const data={
     if(item.detail)details.innerHTML=item.detail;
     details.hidden=!item.detail;
     const links=document.getElementById('case-links');links.replaceChildren();
-    for(const [text,url] of [['Try interactive sample',item.sample],['Live project',item.live],['Source code',item.code]])if(url){
+    for(const [text,url] of [['Try interactive sample',item.sample],['Open app (login required)',item.live],['Source code',item.code]])if(url){
       const a=document.createElement('a');a.className='btn btn-primary btn-sm';a.href=(url===item.sample && location.hostname==='usamakhandev3184.github.io') ? url.replace(/\.html$/, '') : url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;links.append(a);
     }
-    links.closest('section').hidden=!links.children.length;
+    const discuss=document.createElement('a');
+    const service = ['fashion-ad','dental-ad','restaurant-ad'].includes(id) ? 'Meta Ads'
+      : ['calendar','instagram-grid','post-designs'].includes(id) ? 'Social Media Management'
+      : ['shopify-audit','amazon-listing','ebay-listing','product-research','image-downloader'].includes(id) ? 'E-Commerce Growth' : 'Web Development';
+    discuss.href=(location.hostname==='usamakhandev3184.github.io'?'contact':'contact.html')+'?service='+encodeURIComponent(service)+'&example='+encodeURIComponent(item.title)+'#brief';
+    discuss.textContent='Discuss a similar project';
+    discuss.className='btn btn-secondary btn-sm';
+    links.append(discuss);
     window.UsamaPortfolio.openDialog(dialog,opener);
     dialog.scrollTop=0;
     dialog.querySelector('.dialog-body').scrollTop=0;
