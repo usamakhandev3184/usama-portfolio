@@ -51,17 +51,20 @@
 <section class="section-tight">
 <div class="container contact-layout"><div data-reveal><div class="contact-list"><a class="contact-item" href="https://wa.me/923139791661" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-message"/></svg></span><div style="flex:1"><strong>WhatsApp</strong><small>+92 313 9791661</small></div></a><a class="contact-item" href="mailto:usamamajidpst@gmail.com"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-mail"/></svg></span><div style="flex:1"><strong>Email</strong><small>usamamajidpst@gmail.com</small></div></a><a class="contact-item" href="https://www.linkedin.com/in/usama-khan-full-stack-developer/" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-linkedin"/></svg></span><div style="flex:1"><strong>LinkedIn</strong><small>Connect professionally</small></div></a><a class="contact-item" href="https://github.com/usamakhandev3184" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-github"/></svg></span><div style="flex:1"><strong>GitHub</strong><small>Explore source code</small></div></a></div><p class="small" style="margin-top:1rem">Based in Rawalpindi, Pakistan. Available for remote collaboration worldwide. I’ll reply with my availability and any questions about your brief.</p><a class="text-link time-request" href="schedule">Suggest a meeting time →</a></div><div id="brief" class="card form-card" data-reveal>
 <h2 style="font-size:1.6rem;margin-bottom:1rem">Start a conversation</h2>
-<form class="form" id="email-enquiry" method="post" action="https://formsubmit.co/usamamajidpst@gmail.com">
-<input type="hidden" name="_subject" value="New portfolio enquiry">
-<input type="hidden" name="_template" value="table">
-<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+<form class="form" id="email-enquiry" method="post" action="mailto:usamamajidpst@gmail.com">
+<input type="text" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <div class="form-grid">
 <div class="field"><label for="contact-name">Your name</label><input name="name" id="contact-name" required autocomplete="name" maxlength="100"></div>
 <div class="field"><label for="contact-email">Email address</label><input type="email" name="email" id="contact-email" required autocomplete="email" maxlength="150"></div></div>
 <div class="field"><label for="contact-service">What do you need?</label><select id="contact-service" name="service" required><option value="">Choose a service or hiring enquiry</option><option>Web Development</option><option>SEO</option><option>Meta Ads</option><option>Google Ads</option><option>E-Commerce Growth</option><option>Social Media Management</option><option>Hiring enquiry</option><option>Other</option></select></div>
-<div class="field"><label for="contact-message">Your message</label><textarea id="contact-message" name="message" required minlength="10" maxlength="2000" placeholder="Share your requirements, goals and timeline."></textarea></div> 
+<div class="field"><label for="contact-message">Your message</label><textarea id="contact-message" name="message" required minlength="10" maxlength="2000" placeholder="Share your requirements, goals and timeline."></textarea></div>
+<div class="field" id="human-check" hidden style="display:none">
+  <label for="human-answer" id="human-prompt">Quick security check</label>
+  <input id="human-answer" inputmode="numeric" pattern="[0-9]{1,2}" autocomplete="off" maxlength="2" placeholder="Enter the sum">
+</div>
 <button type="submit" class="btn btn-primary" aria-describedby="security-note">Submit</button>
-<p class="form-help" id="security-note">Complete the reCAPTCHA check if prompted. FormSubmit delivers your message by email and keeps a copy for 30 days.</p>
+<p class="form-help" id="security-note">Submit opens a draft in your email app. Press Send there to email your message to me.</p>
+<div class="form-status" id="send-feedback" role="status" aria-live="polite" tabindex="-1"></div>
 </form></div></div>
 </section></div></main>
 
@@ -97,6 +100,49 @@
         field === message ? 'Enter a message of at least 10 characters.' : 'Enter your name.');
     });
   }
+  const status = document.getElementById('send-feedback');
+  const submit = form.querySelector('button[type="submit"]');
+  const human = document.getElementById('human-answer');
+  const recipient = 'usamamajidpst@gmail.com';
+  const check = document.getElementById('human-check');
+  check.hidden = false;
+  check.style.removeProperty('display');
+  human.required = true;
+  function challenge() {
+    const a = 2 + Math.floor(Math.random() * 7);
+    const b = 1 + Math.floor(Math.random() * 8);
+    document.getElementById('human-prompt').textContent = 'Quick check · What is ' + a + ' + ' + b + '?';
+    human.value = '';
+    human.setCustomValidity('');
+    human.oninput = () => human.setCustomValidity(
+      Number(human.value) === a+b ? '' : 'Please check your answer.');
+  }
+  challenge();
+  function note(state, text) {
+    status.dataset.state = state;
+    status.textContent = text;
+    status.focus();
+  }
+  const encode = encodeURIComponent;
+  function draft(data) {
+    const lines = ['Hello Usama,', '', data.message, '', 'Service: '+data.service];
+    if (data.project_reference) lines.push('Project: '+data.project_reference);
+    lines.push('Name: '+data.name, 'Reply email: '+data.email);
+    return 'mailto:' + recipient + '?subject=' + encode('Portfolio enquiry - ' + data.service)
+      + '&body=' + encode(lines.join('\r\n'));
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    human.oninput();
+    if (!form.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(form));
+    if (data._honeypot) return;
+    delete data._honeypot;
+    for (const key of ['email','name','message']) data[key] = data[key].trim();
+    note('info', 'Press Send in your email app to finish. If it didn’t open, email ' + recipient + ' directly. Your message is still here.');
+    location.href = draft(data);
+  });
   const params = new URLSearchParams(location.search);
   const selected = params.get('service');
   const ref = params.get('example');

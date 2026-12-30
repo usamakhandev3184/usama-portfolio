@@ -21,8 +21,7 @@ The homepage lives in home.html. The root and old index.html links forward visit
 - Eight HTML pages share styles in `style.css` and interaction logic in `main.js`.
 - `projects.js` contains case studies and `showcase.js` controls the animated gallery.
 - The portfolio includes three interactive examples with illustrative data. They run in the browser and do not process payments, send enquiries or make reservations.
-- The [contact form](https://usamakhandev3184.github.io/usama-portfolio/contact) posts directly to FormSubmit with the default reCAPTCHA check and a honeypot. The service emails enquiries to the portfolio owner and retains copies for 30 days. The portfolio has no database.
-- To activate email delivery, submit a test from the hosted site, complete any security check and click Activate Form in the recipient inbox. Check spam if necessary. Keep the activation link private. Verify delivery with a second test after activation.
+- The [contact form](https://usamakhandev3184.github.io/usama-portfolio/contact) opens a prefilled message in the visitor’s email app. Visitors must press Send there. If no mail app is installed, the recipient address remains visible and the draft is preserved. The site has no database.
 - Scheduling and feedback prepare drafts for visitors to send. Meeting requests require manual confirmation. The scheduler uses booking.js and enquiries.css and keeps the draft in session storage in the current tab. Use Clear draft to discard it.
 
 Hosting target: GitHub Pages, main branch, repository root. If moving to a new domain, update the canonical and Open Graph URLs, structured data, robots.txt and sitemap.xml.
