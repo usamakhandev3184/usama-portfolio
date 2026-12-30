@@ -46,16 +46,23 @@
 <main class="page-content" id="main-content"><div class="route-view is-current" data-view="contact" id="view-contact">
 <section class="page-intro">
 <div class="container" data-reveal><p class="eyebrow">Contact</p>
-<h1>Let’s talk about <span class="accent">your project.</span></h1><p class="lead">Email me, message me on WhatsApp or use the short form to prepare a project brief. For a remote role, include the job description and time zone.</p></div>
+<h1>Let’s talk about <span class="accent">your project.</span></h1><p class="lead">Tell me what you’d like to build and when you need it. I’ll reply by email. For a remote role, include the job description and time zone.</p></div>
 </section>
 <section class="section-tight">
 <div class="container contact-layout"><div data-reveal><div class="contact-list"><a class="contact-item" href="https://wa.me/923139791661" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-message"/></svg></span><div style="flex:1"><strong>WhatsApp</strong><small>+92 313 9791661</small></div></a><a class="contact-item" href="mailto:usamamajidpst@gmail.com"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-mail"/></svg></span><div style="flex:1"><strong>Email</strong><small>usamamajidpst@gmail.com</small></div></a><a class="contact-item" href="https://www.linkedin.com/in/usama-khan-full-stack-developer/" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-linkedin"/></svg></span><div style="flex:1"><strong>LinkedIn</strong><small>Connect professionally</small></div></a><a class="contact-item" href="https://github.com/usamakhandev3184" target="_blank" rel="noopener noreferrer"><span class="card-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-github"/></svg></span><div style="flex:1"><strong>GitHub</strong><small>Explore source code</small></div></a></div><p class="small" style="margin-top:1rem">Based in Rawalpindi, Pakistan. Available for remote collaboration worldwide. I’ll reply with my availability and any questions about your brief.</p><a class="text-link time-request" href="schedule">Suggest a meeting time →</a></div><div id="brief" class="card form-card" data-reveal>
 <h2 style="font-size:1.6rem;margin-bottom:1rem">Start a conversation</h2>
-<form class="form" data-contact-form method="dialog"><div class="form-grid">
+<form class="form" id="email-enquiry" method="post" action="https://formsubmit.co/usamamajidpst@gmail.com">
+<input type="hidden" name="_subject" value="New portfolio enquiry">
+<input type="hidden" name="_template" value="table">
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+<div class="form-grid">
 <div class="field"><label for="contact-name">Your name</label><input name="name" id="contact-name" required autocomplete="name" maxlength="100"></div>
-<div class="field"><label for="contact-email">Email address (optional)</label><input type="email" name="email" id="contact-email" autocomplete="email" maxlength="150"></div></div>
+<div class="field"><label for="contact-email">Email address</label><input type="email" name="email" id="contact-email" required autocomplete="email" maxlength="150"></div></div>
 <div class="field"><label for="contact-service">What do you need?</label><select id="contact-service" name="service" required><option value="">Choose a service or hiring enquiry</option><option>Web Development</option><option>SEO</option><option>Meta Ads</option><option>Google Ads</option><option>E-Commerce Growth</option><option>Social Media Management</option><option>Hiring enquiry</option><option>Other</option></select></div>
-<div class="field"><label for="contact-message">Your message</label><textarea id="contact-message" name="message" required minlength="10" maxlength="2000" placeholder="Share your requirements, goals and timeline."></textarea></div><button type="submit" class="btn btn-primary" value="whatsapp">Open WhatsApp </button><button type="submit" class="btn btn-secondary" value="email">Open email app</button><button type="submit" class="btn btn-secondary" value="copy">Copy message</button><p class="form-help">You’ll review and send the draft in your chosen app. If it won’t open, copy the message and paste it into your email.</p><p class="form-status" data-form-status role="status"></p></form></div></div>
+<div class="field"><label for="contact-message">Your message</label><textarea id="contact-message" name="message" required minlength="10" maxlength="2000" placeholder="Share your requirements, goals and timeline."></textarea></div> 
+<button type="submit" class="btn btn-primary" aria-describedby="security-note">Submit</button>
+<p class="form-help" id="security-note">Complete the reCAPTCHA check if prompted. FormSubmit delivers your message by email and keeps a copy for 30 days.</p>
+</form></div></div>
 </section></div></main>
 
 <footer class="site-footer">
@@ -79,4 +86,35 @@
     <a class="back-top" href="#top">Back to top </a>
   </div>
 </footer>
-<script defer src="main.js?v=3"></script></body></html>
+<script>
+(() => {
+  const form = document.getElementById('email-enquiry');
+  const {service, message} = form.elements;
+  for (const field of [form.elements.namedItem('name'), message]) {
+    field.addEventListener('input', () => {
+      const min = Math.max(1, field.minLength);
+      field.setCustomValidity(field.value.trim().length >= min ? '' :
+        field === message ? 'Enter a message of at least 10 characters.' : 'Enter your name.');
+    });
+  }
+  const params = new URLSearchParams(location.search);
+  const selected = params.get('service');
+  const ref = params.get('example');
+  if (!selected || !Array.from(service.options).some(o => o.value === selected)) return;
+  service.value = selected;
+  if (!ref || ref.length > 80 || /[\r\n]/.test(ref)) return;
+  const hint = document.createElement('p');
+  hint.className = 'form-help';
+  hint.textContent = 'Project reference · ' + ref;
+  const project = document.createElement('input');
+  project.type = 'hidden';
+  project.name = 'project_reference';
+  project.value = ref;
+  message.before(hint, project);
+  service.addEventListener('change', () => {
+    hint.remove();
+    project.remove();
+  }, {once: true});
+})();
+</script>
+<script defer src="main.js?v=4"></script></body></html>
