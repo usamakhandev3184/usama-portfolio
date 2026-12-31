@@ -21,7 +21,7 @@ The homepage lives in home.html. The root and old index.html links forward visit
 - Eight HTML pages share styles in `style.css` and interaction logic in `main.js`.
 - `projects.js` contains case studies and `showcase.js` controls the animated gallery.
 - The portfolio includes three interactive examples with illustrative data. They run in the browser and do not process payments, send enquiries or make reservations.
-- The [contact form](https://usamakhandev3184.github.io/usama-portfolio/contact) opens a prefilled message in the visitor’s email app. Visitors must press Send there. If no mail app is installed, the recipient address remains visible and the draft is preserved. The site has no database.
+- The [contact form](https://usamakhandev3184.github.io/usama-portfolio/contact) submits directly to Formspark over HTTPS. Only the public form URL belongs in the source. Email notifications and automatic spam screening are managed in Formspark. A browser-side arithmetic check and honeypot help screen simple bots. The form keeps the draft on failure and offers an email link if delivery cannot be confirmed. No database runs on GitHub Pages.
 - Scheduling and feedback prepare drafts for visitors to send. Meeting requests require manual confirmation. The scheduler uses booking.js and enquiries.css and keeps the draft in session storage in the current tab. Use Clear draft to discard it.
 
 Hosting target: GitHub Pages, main branch, repository root. If moving to a new domain, update the canonical and Open Graph URLs, structured data, robots.txt and sitemap.xml.
